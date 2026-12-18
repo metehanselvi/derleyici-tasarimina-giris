@@ -8,7 +8,7 @@ VENDOR_DIR = vendor
 
 CPPFLAGS := $(CPPFLAGS) -MMD -MD
 
-CFLAGS = -std=c11 -Wall -Wextra -pedantic -fPIC -DLIBFUN_ASSERTIONS -O0 -g3
+CFLAGS := $(CFLAGS) -std=c11 -Wall -Wextra -pedantic -fPIC -DLIBFUN_ASSERTIONS -O0 -g3
 
 
 SRCS = $(wildcard $(SRC_DIR)/*.c)
