@@ -14,7 +14,7 @@ digraph if_stmt_stacks {
     asgn1_stmt_expr [shape = "record", label = <{<b>2</b>||2}>];
     asgn2_stmt [label = "[asgn]"];
     asgn2_stmt_var [label = "y"];
-    asgn2_stmt_expr [shape = "record", label = <{<b>x</b>||2} | {<b>2</b>|2|2} | {<b>add</b>||1}>];
+    asgn2_stmt_expr [shape = "record", label = <{<b>x</b>||2} | {<b>2</b>|2|2} | {<b>add</b>||4}>];
 
     asgn3_stmt [label = "[asgn]"];
 
@@ -29,7 +29,7 @@ digraph if_stmt_stacks {
     edge [dir = "forward", constraint = false, arrowsize = 0.5,
           color = "green", style = "dashed"];
 
-    equals_expr -> if_stmt [label = "[if] pop: 1"];
-    asgn1_stmt_expr -> asgn1_stmt [label = "[asgn] pop: 2"];
-    asgn2_stmt_expr -> asgn2_stmt [label = "[asgn] pop: 1"];
+    equals_expr -> if_stmt [label = "pop: 1"];
+    asgn1_stmt_expr -> asgn1_stmt [label = "pop: 2"];
+    asgn2_stmt_expr -> asgn2_stmt [label = "pop: 4"];
 }
