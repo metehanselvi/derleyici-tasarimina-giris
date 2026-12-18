@@ -1,0 +1,45 @@
+digraph ast_expression_tree {
+    ranksep = 0.5;
+
+    node [shape = "plaintext"];
+    edge [labeldistance = 2, labelangle = 0, fontsize = 10];
+
+    add_expr [label = "<add>"];
+    add_num1 [label = "1"];
+
+    div_expr [label = "<div>"];
+    div_num1 [label = "3"];
+
+    mult_expr [label = "<mult>"];
+
+    add2_expr [label = "<add>"];
+    add2_num1 [label = "2"];
+    add2_num2 [label = "1"];
+
+    pow_expr [label = "<pow>"];
+    pow_num1 [label = "4"];
+    pow_num2 [label = "3"];
+
+    edge [dir = "none"];
+
+    add_expr -> add_num1;
+    add_expr -> div_expr;
+
+    div_expr -> div_num1;
+    div_expr -> mult_expr;
+
+    mult_expr -> add2_expr;
+    mult_expr -> pow_expr;
+
+    add2_expr -> add2_num1;
+    add2_expr -> add2_num2;
+
+    pow_expr -> pow_num1;
+    pow_expr -> pow_num2;
+
+    edge [dir = "forward", constraint = false, arrowsize = 0.5,
+          color = "red", style = "dashed"];
+
+    add_num1 -> div_num1 -> add2_num1 -> add2_num2 -> add2_expr -> pow_num1 ->
+        pow_num2 -> pow_expr -> mult_expr -> div_expr -> add_expr;
+}
