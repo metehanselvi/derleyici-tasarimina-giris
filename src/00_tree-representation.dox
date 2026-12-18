@@ -2,12 +2,12 @@
 @page 00_page Algoritmaları Tree Olarak Nasıl İfade Ederiz?
 
 Klasik örnektir, defalarca derslerde denk gelmişsinizdir: Matematiksel
-ifadeleri *expression tree* olarak göstermek ve o gösterimi evaluate etmek:
+ifadeleri *tree* olarak göstermek ve o gösterimi evaluate etmek:
 `1 + 3 / ((2 + 1) * 4³)`
 
 @dotfile dot/ast-expr.dot
 
-Bu *expression tree* yapısını <a
+Bu *tree* yapısını <a
 href="https://en.wikipedia.org/wiki/Tree_traversal#Post-order,_LRN">*post-order
 traverse*</a> edip bir *stack* kullanarak sonucu bulabiliriz. Karşılaştığımız
 sayıları stack'e atalım; `<>` içindeki işlemleri, stack'ten iki eleman pop
@@ -26,6 +26,63 @@ sayıları tek tek pushlamak yerine toplu gösteriyorum)
 | | 3 | 3 | 3 | 3  | 3   | 0.015 | |
 | | 1 | 1 | 1 | 1  | 1   | 1     | 1.015 |
 
-Başlangıçta boş olan bir stack'te, expression'u evaluate ettiğimizde elimizde
-sonucu içeren bir eleman kalıyor.
+Başlangıçta boş olan bir stack'te, matematiksel ifadeyi değerlendirdiğimizde
+elimizde sonucu içeren bir eleman kalıyor. Bu önemli bir detay, kullanacağız.
+
+Pek çok yazılım dilinde kod parçalarını temelde ikiye bölebiliriz:
+<a href="https://en.wikipedia.org/wiki/Expression_(computer_science)">*expression*</a>
+ve
+<a href="https://en.wikipedia.org/wiki/Statement_(computer_science)">*statement*</a>.`*`
+Expression'lar *evaluate* edilip bir *value* üretirken statement'lar
+gerçekleşecek olayları ve kontrol akışını ifade eder. Aşağıdaki kodu ağaç
+olarak ifade etmeyi deneyelim:
+
+`*` definition, declaration vb. kısımları saymazsak
+
+```c
+if (x == -1) {
+    x = 2;
+    y = x + 3;
+} else {
+    x = 0;
+}
+```
+
+if'i `condition`, `then` ve `else` şeklinde 3 children'a sahip bir node,
+assignment'i de değişken ismi ve bir expresion'a sahip bir node olarak
+tanımlayabiliriz:
+
+@dotfile dot/if-stmt.dot
+
+Statement ve expression arasındaki farkın daha belirgin olması için
+statement'lerde `[]` kullandım.
+
+Birden fazla statement'i tek bir node içinde ifade edebilmek için `[seq]`
+kullanabiliriz. `[seq]`, iki adet statement children'ı olan bir node olarak
+tanımlı, *sequence* anlamına geliyor, önce birinci children'ı sonra da ikinci
+children'ı çalıstırılır. `[seq]`in kendisi de bir statement olduğundan
+statement'leri sırasıyla çalışması için aşağıdaki şekilde ifade edebiliriz:
+
+@dotfile dot/seq.dot
+
+if'i traverse edelim:
+- Önce 1. child'a, koşulun sağlanıp sağlanmadığını kontrol etmek için
+  bakacağız.
+- Sağlanması durumunda 2. child'dan, sağlanmaması durumundaysa 3. child'dan
+  devam edeceğiz.
+
+Statement'leri burada, çeşitli kurallara göre expression'ları evaluate edecek
+ve değerlerine göre aksiyon alacak yapılar olarak kullanıyoruz.
+
+@dotfile dot/if-stmt-traversal.dot
+
+x'in -1 olduğunu varsayalım. Statement'lerimizin expresion'ları evaluate
+ederken stack'i aşağıdaki gibi kullanıyor.
+
+@dotfile dot/if-stmt-stacks.dot
+
+Kodu, tree yapısı üzerinden çalıştıran interpreter'lara *Tree-walk interpreter*
+deniyor. Sürekli node'lar arası zıplayarak kod çalıstırmak biraz verimsiz. Peki
+kere tree'yi traverse edip yapacağımız işlemleri bir array'e kaydetsek?
+@ref 01_page'lar böyle çalışıyor.
 */

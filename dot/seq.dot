@@ -1,0 +1,19 @@
+graph seq {
+    ranksep = 0.5;
+
+    node [shape = "plaintext"];
+    edge [labeldistance = 2, labelangle = 0, fontsize = 10];
+
+    stmt1 [label = "[1. statement]"];
+    stmt2 [label = "[2. statement]"];
+    stmt3 [label = "[3. statement]"];
+    stmt4 [label = "..."];
+
+    seq1 [label = "[seq]"];
+    seq2 [label = "[seq]"];
+    seq3 [label = "[seq]"];
+
+    seq1 -- stmt1, seq2;
+    seq2 -- stmt2, seq3;
+    seq3 -- stmt3, stmt4;
+}

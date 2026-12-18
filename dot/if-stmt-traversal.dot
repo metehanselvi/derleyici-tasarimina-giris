@@ -1,0 +1,48 @@
+digraph if_stmt_traversal {
+    ranksep = 0.5;
+
+    node [shape = "plaintext"];
+    edge [labeldistance = 2, labelangle = 0, fontsize = 10];
+
+    if_stmt [label = "[if]"];
+
+    equals_expr [label = "<equals>"];
+    equals_num1 [label = "x"];
+    equals_num2 [label = "-1"];
+
+    seq [label = "[seq]"];
+    asgn1_stmt [label = "[asgn]"];
+    asgn1_stmt_var [label = "x"];
+    asgn1_stmt_expr [label = "2"];
+    asgn2_stmt [label = "[asgn]"];
+    asgn2_stmt_var [label = "y"];
+    asgn2_stmt_expr [label = "<add>"];
+    asgn2_stmt_expr_num1 [label = "x"];
+    asgn2_stmt_expr_num2 [label = "3"];
+
+    asgn3_stmt [label = "[asgn]"];
+    asgn3_stmt_var [label = "x"];
+    asgn3_stmt_expr [label = "0"];
+
+    edge [dir = "none"];
+
+    if_stmt -> asgn3_stmt, seq, equals_expr;
+
+    equals_expr -> equals_num2, equals_num1;
+
+    seq -> asgn2_stmt, asgn1_stmt;
+    asgn1_stmt -> asgn1_stmt_expr, asgn1_stmt_var;
+    asgn2_stmt -> asgn2_stmt_expr, asgn2_stmt_var;
+    asgn2_stmt_expr -> asgn2_stmt_expr_num1, asgn2_stmt_expr_num2;
+
+    asgn3_stmt -> asgn3_stmt_expr, asgn3_stmt_var;
+
+    edge [dir = "forward", constraint = false, arrowsize = 0.5,
+          color = "red", style = "dashed"];
+
+    if_stmt -> equals_expr;
+    equals_expr -> seq [label = "x==1 ise"];
+    seq -> asgn3_stmt [label = "değilse", color = "blue"];
+
+    seq -> asgn1_stmt -> asgn2_stmt;
+}
