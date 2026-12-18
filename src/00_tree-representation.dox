@@ -7,16 +7,18 @@ ifadeleri *tree* olarak göstermek ve o gösterimi evaluate etmek:
 
 @dotfile dot/ast-expr.dot
 
-Bu *tree* yapısını <a
-href="https://en.wikipedia.org/wiki/Tree_traversal#Post-order,_LRN">*post-order
-traverse*</a> edip bir *stack* kullanarak sonucu bulabiliriz. Karşılaştığımız
+Yazılım dilinin bir kod parçasını ifade eden bu veri yapısına
+<a href="https://en.wikipedia.org/wiki/Abstract_syntax_tree">AST (Abstract Syntax Tree)</a>
+denir. AST'yi
+<a href="https://en.wikipedia.org/wiki/Tree_traversal#Post-order,_LRN">*post-order traverse*</a>
+edip bir *stack* kullanarak sonucu bulabiliriz. Karşılaştığımız
 sayıları stack'e atalım; `<>` içindeki işlemleri, stack'ten iki eleman pop
 ederek uygulayalım:
 
 @dotfile dot/ast-expr-traversal.dot
 
 Post-order traversal esnasında stackimiz: (tabloyu özet tutabilmek adına
-sayıları tek tek pushlamak yerine toplu gösteriyorum)
+sayıları tek tek pushlamak yerine toplu gösteriyorum ve sayıları yuvarlıyorum)
 
 | başlangıç | num | `<add>` | num | `<pow>` | `<mult>` | `<div>` | `<add>` |
 |-|---|---|---|----|-----|--|-|
@@ -34,7 +36,7 @@ Pek çok yazılım dilinde kod parçalarını temelde ikiye bölebiliriz:
 ve
 <a href="https://en.wikipedia.org/wiki/Statement_(computer_science)">*statement*</a>.`*`
 Expression'lar *evaluate* edilip bir *value* üretirken statement'lar
-gerçekleşecek olayları ve kontrol akışını ifade eder. Aşağıdaki kodu ağaç
+gerçekleşecek olayları ve kontrol akışını ifade eder. Aşağıdaki kodu AST
 olarak ifade etmeyi deneyelim:
 
 `*` definition, declaration vb. kısımları saymazsak
@@ -48,8 +50,8 @@ if (x == -1) {
 }
 ```
 
-if'i `condition`, `then` ve `else` şeklinde 3 children'a sahip bir node,
-assignment'i de değişken ismi ve bir expresion'a sahip bir node olarak
+if'i `condition`, `then` ve `else` şeklinde 3 children'a sahip node,
+assignment'i de değişken ismi ve bir expresion'a sahip node olarak
 tanımlayabiliriz:
 
 @dotfile dot/if-stmt.dot
@@ -60,7 +62,7 @@ statement'lerde `[]` kullandım.
 Birden fazla statement'i tek bir node içinde ifade edebilmek için `[seq]`
 kullanabiliriz. `[seq]`, iki adet statement children'ı olan bir node olarak
 tanımlı, *sequence* anlamına geliyor, önce birinci children'ı sonra da ikinci
-children'ı çalıstırılır. `[seq]`in kendisi de bir statement olduğundan
+children'ı çalıştırır. `[seq]`in kendisi de bir statement olduğundan
 statement'leri sırasıyla çalışması için aşağıdaki şekilde ifade edebiliriz:
 
 @dotfile dot/seq.dot
@@ -81,8 +83,8 @@ ederken stack'i aşağıdaki gibi kullanıyor.
 
 @dotfile dot/if-stmt-stacks.dot
 
-Kodu, tree yapısı üzerinden çalıştıran interpreter'lara *Tree-walk interpreter*
+Kodu, AST üzerinden çalıştıran interpreter'lara *Tree-walk interpreter*
 deniyor. Sürekli node'lar arası zıplayarak kod çalıstırmak biraz verimsiz. Peki
-kere tree'yi traverse edip yapacağımız işlemleri bir array'e kaydetsek?
-@ref 01_page'lar böyle çalışıyor.
+bir kere AST'yi traverse edip yapacağımız işlemleri bir array'e kaydetseydik
+nasıl olurdu? @ref 01_page'lar böyle çalışıyor.
 */

@@ -13,22 +13,23 @@ Bir önceki bölümde incelediğimizden daha basit bir ifade üzerinden gidelim:
 
 @dotfile dot/basic-expr.dot
 
-Yine post-order traverse edelim, ama evaluate etmek yerine stack üzerinde
-yaptığımız işlemleri kaydedelim:
+Yine post-order traverse edelim, ama stack'e değerleri push edip matematiksel
+işlemleri uygulamak yerine, bunları ifade eden işlemleri kaydedelim:
 
 @dotfile dot/basic-expr-traversal.dot
 
-Bytecode interpreter'lar -genel mantık olarak- tree'yi traverse edip yapılan
-işlemleri daha yoğun bir formatta, array'de tutar. Kendi makine kodlarında
-bir çeşit "sanal makineyle" kod çalıştırırlar:
+Bytecode interpreter'lar -genel mantık olarak- AST traverse edip yapılan
+işlemleri daha yoğun bir formatta çevirir. Tree node'ları arasında sürekli
+pointer'larla sıçramaktansa bitişik bir memory üzerinden execute etmek, çok
+daha verimlidir.
 
 | instruction | |
 |-|-|
 | CONST x | x'i stack'e push eder |
-| ADD | stack'tek iki eleman pop edip toplamlarını stack'e push eder |
-| DIV | stack'tek iki eleman pop edip bölümlerini stack'e push eder |
+| ADD | stack'ten iki eleman pop edip toplamlarını stack'e push eder |
+| DIV | stack'ten iki eleman pop edip bölümlerini stack'e push eder |
 
-Şimdi bu instruction listesi üzerinden işlemleri yapalım:
+Şimdi bu instruction listesini bir stack machine'e vererek sonucu bulabiliriz:
 
 | | instruction | sonrasındaki stack durumu |
 |-|-|-|

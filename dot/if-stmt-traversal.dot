@@ -41,7 +41,7 @@ digraph if_stmt_traversal {
           color = "red", style = "dashed"];
 
     if_stmt -> equals_expr;
-    equals_expr -> seq [label = "x==1 ise"];
+    equals_expr -> seq [label = "x==-1 ise", dir = "none"];
     seq -> asgn3_stmt [label = "değilse", color = "blue"];
 
     seq -> asgn1_stmt -> asgn2_stmt;

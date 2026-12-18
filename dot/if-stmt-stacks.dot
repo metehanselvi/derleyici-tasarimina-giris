@@ -14,7 +14,7 @@ digraph if_stmt_stacks {
     asgn1_stmt_expr [shape = "record", label = <{<b>2</b>||2}>];
     asgn2_stmt [label = "[asgn]"];
     asgn2_stmt_var [label = "y"];
-    asgn2_stmt_expr [shape = "record", label = <{<b>x</b>||2} | {<b>2</b>|2|2} | {<b>add</b>||4}>];
+    asgn2_stmt_expr [shape = "record", label = <{<b>x</b>||2} | {<b>3</b>|3|2} | {<b>add</b>||5}>];
 
     asgn3_stmt [label = "[asgn]"];
 
