@@ -1,3 +1,42 @@
 /**
 @page 01_page Bytecode Interpreter
+
+Bytecode interpretler'i tartışmadan önce
+<a href="https://en.wikipedia.org/wiki/Stack_machine">*stack machine*</a>'i
+detaylandırmak istiyorum. Stack machine'ler, bir stack'in en üstündeki (*top*)
+elemanlarla interaksiyona girip işlemleri yapar.
+
+@dotfile dot/stack-machine.dot
+
+Bir önceki bölümde incelediğimizden daha basit bir ifade üzerinden gidelim:
+`(2 + 4) / (1 + 2)`.
+
+@dotfile dot/basic-expr.dot
+
+Yine post-order traverse edelim, ama evaluate etmek yerine stack üzerinde
+yaptığımız işlemleri kaydedelim:
+
+@dotfile dot/basic-expr-traversal.dot
+
+Bytecode interpreter'lar -genel mantık olarak- tree'yi traverse edip yapılan
+işlemleri daha yoğun bir formatta, array'de tutar. Kendi makine kodlarında
+bir çeşit "sanal makineyle" kod çalıştırırlar:
+
+| instruction | |
+|-|-|
+| CONST x | x'i stack'e push eder |
+| ADD | stack'tek iki eleman pop edip toplamlarını stack'e push eder |
+| DIV | stack'tek iki eleman pop edip bölümlerini stack'e push eder |
+
+Şimdi bu instruction listesi üzerinden işlemleri yapalım:
+
+| | instruction | sonrasındaki stack durumu |
+|-|-|-|
+| 1. | CONST 2 | `2` |
+| 2. | CONST 4 | `2 4` |
+| 3. | ADD | `6` |
+| 4. | CONST 1 | `6 1` |
+| 5. | CONST 2 | `6 1 2` |
+| 6. | ADD | `6 3` |
+| 7. | DIV | `2` |
 */

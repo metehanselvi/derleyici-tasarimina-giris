@@ -1,0 +1,25 @@
+digraph stack_machine {
+    layout  = neato;
+    splines = curved;
+    edge [arrowsize = 0.9, dir = forward];
+
+    finite_control [shape = "box", label = "",
+                    width = 2, height = 1.5, pos = "0,0!"];
+    finite_control_text [label = "finite control", shape = "plaintext",
+                         pos = "-0.3,0.5!"];
+    finite_control_p [shape = "circle", label = <<i>p</i>>, pos = "0.6,-0.4!",
+                      fontcolor = "red"];
+    finite_control_state [shape = "plaintext", label = "state", pos = "0.1,-0.6!"];
+
+    stack [shape = "record", label = <{<font color="blue">1</font>|<font color="blue">2</font>|...||}>,
+           pos = "2,-1!", xlabel = "top"];
+    stack_text [shape = "plaintext", label = "stack", pos = "1.8,-1.9!"]
+
+    input_tape [shape = "record", label = <{} | { ... } | {<i><font color="green">ADD</font></i>} | { ... } | {}>,
+                pos = "-1,-1.5!"];
+    input_tape_text [shape = "plaintext", label = "input tape",
+                     pos = "-1.9,-1.1!"];
+
+    finite_control:e -> stack:n;
+    input_tape -> finite_control;
+}

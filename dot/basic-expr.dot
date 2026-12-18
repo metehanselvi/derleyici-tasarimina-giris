@@ -1,0 +1,20 @@
+graph basic_expr_tree {
+    ranksep = 0.5;
+
+    node [shape = "plaintext"];
+    edge [labeldistance = 2, labelangle = 0, fontsize = 10];
+
+    add_expr1 [label = "<add>"];
+    add1_num1 [label = "2"];
+    add1_num2 [label = "4"];
+
+    add_expr2 [label = "<add>"];
+    add2_num1 [label = "1"];
+    add2_num2 [label = "2"];
+
+    div_expr [label = "<div>"];
+
+    add_expr1 -- add1_num1, add1_num2;
+    add_expr2 -- add2_num1, add2_num2;
+    div_expr -- add_expr1, add_expr2;
+}

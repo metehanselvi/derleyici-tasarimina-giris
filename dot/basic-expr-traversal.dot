@@ -1,0 +1,31 @@
+digraph basic_expr_tree_traversal {
+    ranksep = 0.5;
+
+    opcodes [shape = "record", xlabel = "first\ninstruction",
+             label = "{CONST 2|CONST 4|ADD|CONST 1|CONST 2|ADD|DIV}"];
+
+    node [shape = "plaintext"];
+    edge [labeldistance = 2, labelangle = 0, fontsize = 10];
+
+    add_expr1 [label = "<add>"];
+    add1_num1 [label = "2"];
+    add1_num2 [label = "4"];
+
+    add_expr2 [label = "<add>"];
+    add2_num1 [label = "1"];
+    add2_num2 [label = "2"];
+
+    div_expr [label = "<div>"];
+
+    edge [dir = "none"];
+
+    add_expr1 -> add1_num1, add1_num2;
+    add_expr2 -> add2_num1, add2_num2;
+    div_expr -> add_expr1, add_expr2;
+
+    edge [dir = "forward", constraint = false, arrowsize = 0.5,
+          color = "red", style = "dashed"];
+
+    add1_num1 -> add1_num2 -> add_expr1 -> add2_num1 -> add2_num2 -> add_expr2;
+    div_expr -> add_expr2 [dir = "back"]
+}
