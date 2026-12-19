@@ -58,7 +58,9 @@ int main(void)
 
 	source = "123"; pass_num(123); fail_num;
 	source = "i123"; pass_ident(4); fail_ident;
+	source = "123x"; fail_ident; fail_num;
 	source = "if"; pass_keyword("if"); fail_keyword("if");
+	source = "ifx"; fail_keyword("if");
 	source = "+="; pass_punct("+"); pass_punct("="); fail_punct("=");
 
 	source = "321"; assert(peek_num(&source, NULL)); assert(source[0] == '3');

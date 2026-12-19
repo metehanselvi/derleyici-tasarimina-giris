@@ -2,7 +2,7 @@
 #define CM_PARSER_H
 
 
-struct stmt *parse(const char **str);
+struct stmt *parse(const char **source);
 
 
 #endif

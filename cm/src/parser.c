@@ -143,8 +143,13 @@ static struct stmt *parse_stmt(const char **s)
 		}
 	}
 
+	if (consume_punct(s, ";"))
+		return NULL;
+
+	const char *before_expr = *s;
 	struct expr *value = parse_expr(s);
-	if (value != ERR && value != NULL) {
+	if (before_expr != *s) {
+		unwrap_parse(value, ());
 		unwrap_res(consume_punct(s, ";"), (expr_free(value)));
 
 		struct stmt *expr_stmt = new_stmt;
@@ -155,10 +160,8 @@ static struct stmt *parse_stmt(const char **s)
 		return expr_stmt;
 	}
 
-	if (consume_punct(s, ";"))
-		return NULL;
-
 	return ERR;
+
 }
 
 static struct expr *parse_expr(const char **s)
@@ -169,7 +172,7 @@ static struct expr *parse_expr(const char **s)
 static struct expr *parse_expr_binary_op(const char **s, enum op_precedence prec)
 {
 	const static char *op_str[3][7] = {
-		[OP_COMPARISON] = { "==", "!=", "<", "<=", ">", ">=", NULL },
+		[OP_COMPARISON] = { "==", "!=", "<=", "<", ">=", ">", NULL },
 		[OP_ADD] = { "+", "-", NULL },
 		[OP_MULT] = { "*", "/", "%", NULL },
 	};
@@ -177,8 +180,8 @@ static struct expr *parse_expr_binary_op(const char **s, enum op_precedence prec
 	const static int op_ty[3][6] = {
 		[OP_COMPARISON] = {
 			EXPR_BINARY_OP_EQ, EXPR_BINARY_OP_NOTEQ,
-			EXPR_BINARY_OP_LT, EXPR_BINARY_OP_LTEQ,
-			EXPR_BINARY_OP_GT, EXPR_BINARY_OP_GTEQ,
+			EXPR_BINARY_OP_LTEQ, EXPR_BINARY_OP_LT,
+			EXPR_BINARY_OP_GTEQ, EXPR_BINARY_OP_GT,
 		},
 		[OP_ADD] = {
 			EXPR_BINARY_OP_ADD, EXPR_BINARY_OP_SUB,
@@ -199,32 +202,25 @@ static struct expr *parse_expr_binary_op(const char **s, enum op_precedence prec
 		struct expr *next = parse_expr_binary_op(s, prec + 1);
 		unwrap_parse(next, (expr_free(current)));
 
-		if (next != NULL) {
-			if (current == NULL) {
-				current = next;
-			} else {
-				struct expr *expr = new_expr;
-
-				expr->ty = EXPR_BINARY_OP;
-				expr->binary_op.ty = op_ty[prec][op];
-				expr->binary_op.lhs = current;
-				expr->binary_op.rhs = next;
-
-				current = expr;
-			}
+		if (current == NULL) {
+			current = next;
 		} else {
-			break;
+			struct expr *expr = new_expr;
+
+			expr->ty = EXPR_BINARY_OP;
+			expr->binary_op.ty = op_ty[prec][op];
+			expr->binary_op.lhs = current;
+			expr->binary_op.rhs = next;
+
+			current = expr;
 		}
 
 		for (op = 0; op_str[prec][op] != NULL; op++)
 			if (consume_punct(s, op_str[prec][op]))
 				break;
-	} while (op_str[prec][op] != 0);
+	} while (op_str[prec][op] != NULL);
 
-	if (current != NULL)
-		return current;
-
-	return ERR;
+	return current;
 }
 
 static struct expr *parse_expr_unary_op(const char **s)
