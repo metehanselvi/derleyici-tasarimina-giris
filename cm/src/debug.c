@@ -74,10 +74,22 @@ static void print_stmt(const struct stmt *stmt, params)
 
 	switch (stmt->ty) {
 	case STMT_ASGN:
-		assert(0);
+		print_node("[asgn]");
+		{
+			parent_id = this;
+			prologue;
+
+			printf_node("%.*s",
+					(int) stmt->asgn.var_name_len,
+					stmt->asgn.var_name);
+		}
+		print_expr(stmt->asgn.value, args);
+		break;
 
 	case STMT_EXPR:
-		assert(0);
+		print_node("[expr]");
+		print_expr(stmt->expr.value, args);
+		break;
 
 	case STMT_IF:
 		print_node("[if]");

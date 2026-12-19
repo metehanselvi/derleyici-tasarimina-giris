@@ -122,8 +122,38 @@ static struct stmt *parse_stmt(const char **s)
 		return while_;
 	}
 
-	/* TODO: expr statement */
-	/* TODO: asgn statement */
+	const char *asgn_var_name = *s;
+	size_t asgn_var_name_len;
+	if (consume_ident(s, &asgn_var_name_len)) {
+		if (consume_punct(s, "=")) {
+			struct expr *value = parse_expr(s);
+			unwrap_parse(value, ());
+			unwrap_res(consume_punct(s, ";"), (expr_free(value)));
+
+			struct stmt *asgn = new_stmt;
+
+			asgn->ty = STMT_ASGN;
+			asgn->asgn.value = value;
+			asgn->asgn.var_name = asgn_var_name;
+			asgn->asgn.var_name_len = asgn_var_name_len;
+
+			return asgn;
+		} else {
+			*s = asgn_var_name;
+		}
+	}
+
+	struct expr *value = parse_expr(s);
+	if (value != ERR && value != NULL) {
+		unwrap_res(consume_punct(s, ";"), (expr_free(value)));
+
+		struct stmt *expr_stmt = new_stmt;
+
+		expr_stmt->ty = STMT_EXPR;
+		expr_stmt->expr.value = value;
+
+		return expr_stmt;
+	}
 
 	if (consume_punct(s, ";"))
 		return NULL;
