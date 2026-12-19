@@ -1,48 +1,35 @@
 #ifndef CM_AST_H
 #define CM_AST_H
 
-#include <stdint.h>
+#include <stddef.h>
 
 
-/* bir statement node'u */
 struct stmt {
 	enum stmt_ty {
 		STMT_ASGN,
-		STMT_DECL_VAR,
-		STMT_DISSASM,
+		STMT_DISASM,
 		STMT_EXPR,
-		STMT_FOR,
 		STMT_GRAPH,
 		STMT_IF,
 		STMT_PRINT,
 		STMT_SEQ,
+		STMT_WHILE,
 	} ty;
 
 	union {
 		struct {
-			uint64_t ident_id;
+			const char *var_name;
+			size_t var_name_len;
 			struct expr *value;
 		} asgn;
 
 		struct {
-			uint64_t ident_id;
-			struct expr *opt_value;
-		} decl_var;
-
-		struct {
 			struct stmt *opt_stmt;
-		} dissasm;
+		} disasm;
 
 		struct {
 			struct expr *value;
 		} expr;
-
-		struct {
-			struct stmt *opt_init;
-			struct expr *opt_cond;
-			struct stmt *opt_step;
-			struct stmt *opt_body;
-		} for_;
 
 		struct {
 			struct stmt *opt_stmt;
@@ -54,17 +41,21 @@ struct stmt {
 		} if_;
 
 		struct {
-			struct stmt *opt_stmt;
+			struct expr *value;
 		} print;
 
 		struct {
 			struct stmt *left;
 			struct stmt *right;
 		} seq;
+
+		struct {
+			struct expr *cond;
+			struct stmt *opt_body;
+		} while_;
 	};
 };
 
-/* bir expression node'u */
 struct expr {
 	enum expr_ty {
 		EXPR_BINARY_OP,
@@ -102,7 +93,8 @@ struct expr {
 		double num;
 
 		struct {
-			uint64_t ident_id;
+			const char *var_name;
+			size_t var_name_len;
 		} var;
 	};
 };
