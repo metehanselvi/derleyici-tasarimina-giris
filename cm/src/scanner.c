@@ -7,7 +7,7 @@
 #include <string.h>
 
 
-#define isalnumend(c) (isspace(c) || ispunct(c) || c == '\0')
+#define isalnumend(c) (isspace(c) || (ispunct(c) && c != '_') || c == '\0')
 
 
 static void skip_space(const char **s)
@@ -17,7 +17,7 @@ static void skip_space(const char **s)
 }
 
 static const char *keywords[] = {
-	"else", "if", "inspect", "graph", "print", "while"
+	"else", "if", "inspect", "print", "while"
 };
 
 bool peek_keyword(const char **s, const char *keyword)

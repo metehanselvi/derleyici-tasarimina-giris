@@ -31,7 +31,7 @@ static void print_expr(const struct expr *expr, params)
 	prologue;
 
 	const char *binary_op_names[] = {
-		"<add>", "<sub>", "<mul>", "<div>", "<pow>", "<mod>",
+		"<add>", "<sub>", "<mul>", "<div>", "<mod>",
 		"<eq>", "<noteq>", "<lt>", "<lteq>", "<gt>", "<gteq>",
 	};
 

@@ -125,7 +125,7 @@ static struct stmt *parse_stmt(const char **s)
 	const char *asgn_var_name = *s;
 	size_t asgn_var_name_len;
 	if (consume_ident(s, &asgn_var_name_len)) {
-		if (consume_punct(s, "=")) {
+		if (!peek_punct(s, "==") && consume_punct(s, "=")) {
 			struct expr *value = parse_expr(s);
 			unwrap_parse(value, ());
 			unwrap_res(consume_punct(s, ";"), (expr_free(value)));
@@ -226,7 +226,7 @@ static struct expr *parse_expr_binary_op(const char **s, enum op_precedence prec
 static struct expr *parse_expr_unary_op(const char **s)
 {
 	if (consume_punct(s, "+"))
-		return parse_expr_atom(s);
+		return parse_expr_unary_op(s);
 
 	if (consume_punct(s, "-")) {
 		struct expr *value = parse_expr_unary_op(s);
@@ -271,15 +271,6 @@ static struct expr *parse_expr_atom(const char **s)
 		return expr;
 	}
 
-	if (consume_num(s, &num)) {
-		struct expr *expr = new_expr;
-
-		expr->ty = EXPR_NUM;
-		expr->num = num;
-
-		return expr;
-	}
-
 	const char *var_name = *s;
 	if (consume_ident(s, &var_name_len)) {
 		struct expr *expr = new_expr;
@@ -287,6 +278,15 @@ static struct expr *parse_expr_atom(const char **s)
 		expr->ty = EXPR_VAR;
 		expr->var.var_name = var_name;
 		expr->var.var_name_len = var_name_len;
+
+		return expr;
+	}
+
+	if (consume_num(s, &num)) {
+		struct expr *expr = new_expr;
+
+		expr->ty = EXPR_NUM;
+		expr->num = num;
 
 		return expr;
 	}

@@ -31,5 +31,5 @@ digraph if_stmt_stacks {
 
     equals_expr -> if_stmt [label = "pop: 1"];
     asgn1_stmt_expr -> asgn1_stmt [label = "pop: 2"];
-    asgn2_stmt_expr -> asgn2_stmt [label = "pop: 4"];
+    asgn2_stmt_expr -> asgn2_stmt [label = "pop: 5"];
 }
