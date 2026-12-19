@@ -67,22 +67,13 @@ static struct stmt *parse_stmt(const char **s)
 		return current;
 	}
 
-	if (consume_keyword(s, "disasm")) {
-		struct stmt *disasm = xmalloc(sizeof(struct stmt));
-		disasm->ty = STMT_DISASM;
-		disasm->disasm.opt_stmt = parse_stmt(s);
-		assert(disasm->disasm.opt_stmt != ERR);
+	if (consume_keyword(s, "inspect")) {
+		struct stmt *inspect = xmalloc(sizeof(struct stmt));
+		inspect->ty = STMT_INSPECT;
+		inspect->inspect.opt_stmt = parse_stmt(s);
+		assert(inspect->inspect.opt_stmt != ERR);
 
-		return disasm;
-	}
-
-	if (consume_keyword(s, "graph")) {
-		struct stmt *graph = xmalloc(sizeof(struct stmt));
-		graph->ty = STMT_GRAPH;
-		graph->graph.opt_stmt = parse_stmt(s);
-		assert(graph->graph.opt_stmt != ERR);
-
-		return graph;
+		return inspect;
 	}
 
 	if (consume_keyword(s, "if")) {

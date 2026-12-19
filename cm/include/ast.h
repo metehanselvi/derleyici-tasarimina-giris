@@ -7,10 +7,9 @@
 struct stmt {
 	enum stmt_ty {
 		STMT_ASGN,
-		STMT_DISASM,
 		STMT_EXPR,
-		STMT_GRAPH,
 		STMT_IF,
+		STMT_INSPECT,
 		STMT_PRINT,
 		STMT_SEQ,
 		STMT_WHILE,
@@ -24,21 +23,17 @@ struct stmt {
 		} asgn;
 
 		struct {
-			struct stmt *opt_stmt;
-		} disasm;
-
-		struct {
 			struct expr *value;
 		} expr;
-
-		struct {
-			struct stmt *opt_stmt;
-		} graph;
 
 		struct {
 			struct expr *cond;
 			struct stmt *opt_body;
 		} if_;
+
+		struct {
+			struct stmt *opt_stmt;
+		} inspect;
 
 		struct {
 			struct expr *value;

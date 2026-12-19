@@ -13,4 +13,3 @@ DOTFILE_DIRS           = dot/
 DOT_IMAGE_FORMAT       = svg
 HAVE_DOT               = YES
 OUTPUT_LANGUAGE        = Turkish
-EXAMPLE_PATH           = snippets/

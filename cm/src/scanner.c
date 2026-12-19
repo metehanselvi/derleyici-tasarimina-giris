@@ -17,7 +17,7 @@ static void skip_space(const char **s)
 }
 
 static const char *keywords[] = {
-	"disasm", "else", "if", "graph", "print", "while"
+	"else", "if", "inspect", "graph", "print", "while"
 };
 
 bool peek_keyword(const char **s, const char *keyword)
