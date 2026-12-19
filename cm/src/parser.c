@@ -10,26 +10,21 @@
 
 #define ERR ((void *) -1)
 
-/* todo: error handling */
-#if 0
 #define remove_paren(...) __VA_ARGS__
-#define expect(result, free_list) do { \
-	void *arr[] = remove_paren free_list; \
-	if (result) { \
-		for (size_t i = 0; i < sizeof(arr) / sizeof(void *); i++) \
-			if (arr[i]) \
-				free(arr[i]); \
-	} \
+
+#define unwrap_res(res, unwind) do { \
+	if (!(res)) { remove_paren unwind; return ERR; }; \
 } while (0)
-#define unwrap_parse(result, free_list) expect(result != ERR, free_list)
-#endif
+#define unwrap_parse(parse_res, unwind) unwrap_res(parse_res != ERR, unwind)
+
+#define new_stmt xmalloc(sizeof(struct stmt))
+#define new_expr xmalloc(sizeof(struct expr))
 
 
 enum op_precedence {
 	OP_COMPARISON,
 	OP_ADD,
 	OP_MULT,
-	OP_POW,
 };
 
 
@@ -45,16 +40,16 @@ static struct stmt *parse_stmt(const char **s)
 	if (consume_punct(s, "{")) {
 		struct stmt *current = NULL;
 
-		 while (!consume_punct(s, "}")) {
+		while (!consume_punct(s, "}")) {
 			struct stmt *next = parse_stmt(s);
-			assert(next != ERR);
+			unwrap_parse(next, (stmt_free(current)));
 
 			if (next != NULL) {
 				if (current == NULL) {
 					current = next;
 				} else {
-					struct stmt *seq =
-						xmalloc(sizeof(struct stmt));
+					struct stmt *seq = new_stmt;
+
 					seq->ty = STMT_SEQ;
 					seq->seq.left = current;
 					seq->seq.right = next;
@@ -68,50 +63,61 @@ static struct stmt *parse_stmt(const char **s)
 	}
 
 	if (consume_keyword(s, "inspect")) {
-		struct stmt *inspect = xmalloc(sizeof(struct stmt));
+		struct stmt *inspect = new_stmt;
+		inspect->inspect.opt_stmt = NULL;
+
 		inspect->ty = STMT_INSPECT;
 		inspect->inspect.opt_stmt = parse_stmt(s);
-		assert(inspect->inspect.opt_stmt != ERR);
+		unwrap_parse(inspect->inspect.opt_stmt, (stmt_free(inspect)));
 
 		return inspect;
 	}
 
 	if (consume_keyword(s, "if")) {
-		struct stmt *if_ = xmalloc(sizeof(struct stmt));
+		struct stmt *if_ = new_stmt;
+		if_->if_.cond = NULL;
+		if_->if_.opt_body = NULL;
+
 		if_->ty = STMT_IF;
 
-		assert(consume_punct(s, "("));
+		unwrap_res(consume_punct(s, "("), (stmt_free(if_)));
 		if_->if_.cond = parse_expr(s);
-		assert(if_->if_.cond != ERR);
-		assert(consume_punct(s, ")"));
+		unwrap_parse(if_->if_.cond, (stmt_free(if_)));
+		unwrap_res(consume_punct(s, ")"), (stmt_free(if_)));
 
 		if_->if_.opt_body = parse_stmt(s);
-		assert(if_->if_.opt_body != ERR);
+		unwrap_parse(if_->if_.opt_body, (stmt_free(if_)));
 
 		return if_;
 	}
 
 	if (consume_keyword(s, "print")) {
-		struct stmt *print = xmalloc(sizeof(struct stmt));
+		struct stmt *print = new_stmt;
+		print->print.value = NULL;
+
 		print->ty = STMT_PRINT;
+
 		print->print.value = parse_expr(s);
-		assert(print->if_.opt_body != ERR);
+		unwrap_parse(print->print.value, (stmt_free(print)));
+		unwrap_res(consume_punct(s, ";"), (stmt_free(print)));
 
 		return print;
 	}
 
 	if (consume_keyword(s, "while")) {
-		struct stmt *while_ = xmalloc(sizeof(struct stmt));
+		struct stmt *while_ = new_stmt;
+		while_->while_.cond = NULL;
+		while_->while_.opt_body = NULL;
+
 		while_->ty = STMT_WHILE;
 
-		assert(consume_punct(s, "("));
+		unwrap_res(consume_punct(s, "("), (stmt_free(while_)));
 		while_->while_.cond = parse_expr(s);
-		assert(while_->if_.cond != ERR);
-		assert(consume_punct(s, ")"));
+		unwrap_parse(while_->while_.cond, (stmt_free(while_)));
+		unwrap_res(consume_punct(s, ")"), (stmt_free(while_)));
 
-		assert(while_->while_.cond != ERR);
 		while_->while_.opt_body = parse_stmt(s);
-		assert(while_->while_.opt_body != ERR);
+		unwrap_parse(while_->while_.opt_body, (stmt_free(while_)));
 
 		return while_;
 	}
@@ -119,9 +125,8 @@ static struct stmt *parse_stmt(const char **s)
 	/* TODO: expr statement */
 	/* TODO: asgn statement */
 
-	if (consume_punct(s, ";")) {
+	if (consume_punct(s, ";"))
 		return NULL;
-	}
 
 	return ERR;
 }
@@ -133,14 +138,13 @@ static struct expr *parse_expr(const char **s)
 
 static struct expr *parse_expr_binary_op(const char **s, enum op_precedence prec)
 {
-	const static char *op_str[4][6] = {
-		[OP_COMPARISON] = { "==", "!=", "<", "<=", ">", ">=" },
-		[OP_ADD] = { "+", "-" },
-		[OP_MULT] = { "*", "/", "%" },
-		[OP_POW] = { "**" }
+	const static char *op_str[3][7] = {
+		[OP_COMPARISON] = { "==", "!=", "<", "<=", ">", ">=", NULL },
+		[OP_ADD] = { "+", "-", NULL },
+		[OP_MULT] = { "*", "/", "%", NULL },
 	};
 
-	const static int op_ty[4][6] = {
+	const static int op_ty[3][6] = {
 		[OP_COMPARISON] = {
 			EXPR_BINARY_OP_EQ, EXPR_BINARY_OP_NOTEQ,
 			EXPR_BINARY_OP_LT, EXPR_BINARY_OP_LTEQ,
@@ -153,38 +157,42 @@ static struct expr *parse_expr_binary_op(const char **s, enum op_precedence prec
 			EXPR_BINARY_OP_MUL, EXPR_BINARY_OP_DIV,
 			EXPR_BINARY_OP_MOD,
 		},
-		[OP_POW] = {
-			EXPR_BINARY_OP_POW,
-		}
 	};
 
-	if (prec == OP_POW + 1)
+	if (prec == OP_MULT + 1)
 		return parse_expr_unary_op(s);
 
-	struct expr *rhs = NULL, *lhs = parse_expr_binary_op(s, prec + 1);
-	assert(lhs != ERR);
+	struct expr *current = NULL;
 
 	size_t op;
-	for (op = 0; op_str[prec][op] != NULL; op++) {
-		if (consume_punct(s, op_str[prec][op])) {
-			rhs = parse_expr_binary_op(s, prec);
-			assert(rhs != ERR);
+	do {
+		struct expr *next = parse_expr_binary_op(s, prec + 1);
+		unwrap_parse(next, (expr_free(current)));
 
+		if (next != NULL) {
+			if (current == NULL) {
+				current = next;
+			} else {
+				struct expr *expr = new_expr;
+
+				expr->ty = EXPR_BINARY_OP;
+				expr->binary_op.ty = op_ty[prec][op];
+				expr->binary_op.lhs = current;
+				expr->binary_op.rhs = next;
+
+				current = expr;
+			}
+		} else {
 			break;
 		}
-	}
 
-	if (rhs == NULL) {
-		return lhs;
-	} else {
-		struct expr *expr = xmalloc(sizeof(struct expr));
-		expr->ty = EXPR_BINARY_OP;
-		expr->binary_op.ty = op_ty[prec][op];
-		expr->binary_op.lhs = lhs;
-		expr->binary_op.rhs = rhs;
+		for (op = 0; op_str[prec][op] != NULL; op++)
+			if (consume_punct(s, op_str[prec][op]))
+				break;
+	} while (op_str[prec][op] != 0);
 
-		return expr;
-	}
+	if (current != NULL)
+		return current;
 
 	return ERR;
 }
@@ -194,17 +202,28 @@ static struct expr *parse_expr_unary_op(const char **s)
 	if (consume_punct(s, "+"))
 		return parse_expr_atom(s);
 
-	if (peek_punct(s, "-") || peek_punct(s, "!")) {
-		struct expr *expr = xmalloc(sizeof(struct expr));
+	if (consume_punct(s, "-")) {
+		struct expr *value = parse_expr_unary_op(s);
+		unwrap_parse(value, ());
+
+		struct expr *expr = new_expr;
+
 		expr->ty = EXPR_UNARY_OP;
+		expr->unary_op.ty = EXPR_UNARY_OP_NEG;
+		expr->unary_op.value = value;
 
-		if (consume_punct(s, "-"))
-			expr->unary_op.ty = EXPR_UNARY_OP_NEG;
-		else if (consume_punct(s, "!"))
-			expr->unary_op.ty = EXPR_UNARY_OP_NOT;
+		return expr;
+	}
 
-		expr->unary_op.value = parse_expr_unary_op(s);
-		assert(expr->unary_op.value != NULL);
+	if (consume_punct(s, "!")) {
+		struct expr *value = parse_expr_unary_op(s);
+		unwrap_parse(value, ());
+
+		struct expr *expr = new_expr;
+
+		expr->ty = EXPR_UNARY_OP;
+		expr->unary_op.ty = EXPR_UNARY_OP_NOT;
+		expr->unary_op.value = value;
 
 		return expr;
 	}
@@ -217,19 +236,32 @@ static struct expr *parse_expr_atom(const char **s)
 	double num;
 	size_t var_name_len;
 
+	if (consume_punct(s, "(")) {
+		struct expr *expr = parse_expr(s);
+
+		unwrap_parse(expr, ());
+		unwrap_res(consume_punct(s, ")"), (expr_free(expr)));
+
+		return expr;
+	}
+
 	if (consume_num(s, &num)) {
-		struct expr *expr = xmalloc(sizeof(struct expr));
+		struct expr *expr = new_expr;
+
 		expr->ty = EXPR_NUM;
 		expr->num = num;
+
 		return expr;
 	}
 
 	const char *var_name = *s;
 	if (consume_ident(s, &var_name_len)) {
-		struct expr *expr = xmalloc(sizeof(struct expr));
+		struct expr *expr = new_expr;
+
 		expr->ty = EXPR_VAR;
 		expr->var.var_name = var_name;
 		expr->var.var_name_len = var_name_len;
+
 		return expr;
 	}
 

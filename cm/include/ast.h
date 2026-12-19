@@ -64,7 +64,6 @@ struct expr {
 			enum {
 				EXPR_BINARY_OP_ADD, EXPR_BINARY_OP_SUB,
 				EXPR_BINARY_OP_MUL, EXPR_BINARY_OP_DIV,
-				EXPR_BINARY_OP_POW,
 				EXPR_BINARY_OP_MOD,
 
 				EXPR_BINARY_OP_EQ, EXPR_BINARY_OP_NOTEQ,
@@ -93,6 +92,10 @@ struct expr {
 		} var;
 	};
 };
+
+
+void stmt_free(struct stmt *);
+void expr_free(struct expr *);
 
 
 #endif

@@ -10,3 +10,12 @@ void *__cm_xmalloc_inner(size_t s)
 
 	return ptr;
 }
+
+void *__cm_xcalloc_inner(size_t a, size_t b)
+{
+	void *ptr = calloc(a, b);
+
+	assert(ptr && "out of memory");
+
+	return ptr;
+}
