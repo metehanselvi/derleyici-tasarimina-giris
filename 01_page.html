@@ -1,0 +1,121 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="tr">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Derleyici Tasarımına Giriş: Bytecode Interpreter</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">Derleyici Tasarımına Giriş
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Oluşturan Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Ara');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Yüklüyor...</div>
+<div class="SRStatus" id="Searching">Arıyor...</div>
+<div class="SRStatus" id="NoMatches">Eşleşme Yok</div>
+</div>
+</div>
+</div>
+</div>
+
+</div><!-- top -->
+<div><div class="header">
+  <div class="headertitle"><div class="title">Bytecode Interpreter</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>Bytecode interpretler'i tartışmadan önce <a href="https://en.wikipedia.org/wiki/Stack_machine"><em>stack machine</em></a>'i detaylandırmak istiyorum. Stack machine'ler, bir stack'in en üstündeki (<em>top</em>) elemanlarla interaksiyona girip işlemleri yapar.</p>
+<div class="dotgraph">
+<iframe scrolling="no" frameborder="0" src="dot_stack-machine.svg" width="482" height="290"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<p>Bir önceki bölümde incelediğimizden daha basit bir ifade üzerinden gidelim: <code>(2 + 4) / (1 + 2)</code>.</p>
+<div class="dotgraph">
+<iframe scrolling="no" frameborder="0" src="dot_basic-expr.svg" width="379" height="251"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<p>Yine post-order traverse edelim, ama stack'e değerleri push edip matematiksel işlemleri uygulamak yerine, bunları ifade eden işlemleri kaydedelim:</p>
+<div class="dotgraph">
+<iframe scrolling="no" frameborder="0" src="dot_basic-expr-traversal.svg" width="474" height="486"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<p>Bytecode interpreter'lar -genel mantık olarak- AST traverse edip yapılan işlemleri daha yoğun bir formatta çevirir. Tree node'ları arasında sürekli pointer'larla sıçramaktansa bitişik bir memory üzerinden execute etmek, çok daha verimlidir.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">instruction   </th><th class="markdownTableHeadNone"></th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">CONST x   </td><td class="markdownTableBodyNone">x'i stack'e push eder    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">ADD   </td><td class="markdownTableBodyNone">stack'ten iki eleman pop edip toplamlarını stack'e push eder    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">DIV   </td><td class="markdownTableBodyNone">stack'ten iki eleman pop edip bölümlerini stack'e push eder   </td></tr>
+</table>
+<p>Şimdi bu instruction listesini bir stack machine'e vererek sonucu bulabiliriz:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone">instruction   </th><th class="markdownTableHeadNone">sonrasındaki stack durumu    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">1.   </td><td class="markdownTableBodyNone">CONST 2   </td><td class="markdownTableBodyNone"><code>2</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">2.   </td><td class="markdownTableBodyNone">CONST 4   </td><td class="markdownTableBodyNone"><code>2 4</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">3.   </td><td class="markdownTableBodyNone">ADD   </td><td class="markdownTableBodyNone"><code>6</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">4.   </td><td class="markdownTableBodyNone">CONST 1   </td><td class="markdownTableBodyNone"><code>6 1</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">5.   </td><td class="markdownTableBodyNone">CONST 2   </td><td class="markdownTableBodyNone"><code>6 1 2</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">6.   </td><td class="markdownTableBodyNone">ADD   </td><td class="markdownTableBodyNone"><code>6 3</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">7.   </td><td class="markdownTableBodyNone">DIV   </td><td class="markdownTableBodyNone"><code>2</code>   </td></tr>
+</table>
+</div></div><!-- contents -->
+</div><!-- PageDoc -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Oluşturan&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+</small></address>
+</body>
+</html>
